@@ -1,0 +1,43 @@
+package com.example.tp_foyer1.controller;
+
+import com.example.tp_foyer1.entity.Universite;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.*;
+import com.example.tp_foyer1.service.IUniversiteService;
+
+import java.util.List;
+
+@RestController
+public class UniversiteRestController {
+    @Autowired
+    private IUniversiteService universiteService;
+    // http://localhost:8089/tpfoyer/universite/retrieve-all-universites
+    @GetMapping("/retrieve-all-universites")
+    public List<Universite> getUniversites() {
+        return universiteService.retrieveAllUniversites();
+    }
+
+    // http://localhost:8089/tpfoyer/universite/retrieve-universite/8
+    @GetMapping("/retrieve-universite/{universite-id}")
+    public Universite retrieveUniversite(@PathVariable("universite-id") Long uId) {
+        return universiteService.retrieveUniversite(uId);
+    }
+
+    // http://localhost:8089/tpfoyer/universite/add-universite
+    @PostMapping("/add-universite")
+    public Universite addUniversite(@RequestBody Universite u) {
+        return universiteService.addUniversite(u);
+    }
+
+    // http://localhost:8089/tpfoyer/universite/remove-universite/{universite-id}
+    @DeleteMapping("/remove-universite/{universite-id}")
+    public void removeUniversite(@PathVariable("universite-id") Long uId) {
+        universiteService.removeUniversite(uId);
+    }
+
+    // http://localhost:8089/tpfoyer/universite/modify-universite
+    @PutMapping("/modify-universite")
+    public Universite modifyUniversite(@RequestBody Universite u) {
+        return universiteService.modifyUniversite(u);
+    }
+}
