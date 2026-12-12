@@ -7,14 +7,19 @@ import com.example.tp_foyer1.repository.BlocRepository;
 import com.example.tp_foyer1.repository.ChambreRepository;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
+import lombok.extern.java.Log;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
+import java.util.logging.Logger;
+import lombok.extern.slf4j.Slf4j;
 
 @Service
+@Slf4j
 public class BlocServiceImpl implements IBlocService {
     @Autowired
     private BlocRepository blocRepository;
@@ -32,7 +37,7 @@ public class BlocServiceImpl implements IBlocService {
 
     @Override
     public Bloc addBloc(Bloc b) {
-        return null;
+        return blocRepository.save(b);
     }
 
     @Override
@@ -42,7 +47,7 @@ public class BlocServiceImpl implements IBlocService {
 
     @Override
     public Bloc modifyBloc(Bloc bloc) {
-        return null;
+        return blocRepository.save(bloc);
     }
     @Override
     @Transactional
@@ -64,5 +69,48 @@ public class BlocServiceImpl implements IBlocService {
         }
         return bloc;
     }
+    @Scheduled(cron="*/15 * * * * * ")
+
+    public void listeChambresParBloc() {
+
+        List<Bloc> blocs =blocRepository.findAll();
+        if(!blocs.isEmpty())
+            for (Bloc bloc :blocs){
+                log.info("Bloc => {} ayant une capacité {}", bloc.getNomBloc(), bloc.getCapaciteBloc());
+                if (bloc.getChambres()==null || bloc.getChambres().isEmpty())
+                    log.info("Pas de chambre disponible dans ce bloc");
+                else{
+                    log.info("La liste des chambres pour ce bloc :");
+                    bloc.getChambres().forEach(chambre -> {
+                        log.info("NumChambre: " + chambre.getNumeroChambre() + "type " + chambre.getTypeC());
+                    });
+
+                }
+                log.info("********************");
+            }
+        else{
+            log.info("Aucun bloc enregistré dans la base de données");
+        }
+
+        /*blocRepository.findAll().forEach(bloc -> {
+
+            log.info("Bloc => {} ayant une capacité {}",
+                    bloc.getNomBloc(), bloc.getCapaciteBloc());
+
+            if (bloc.getChambres() == null || bloc.getChambres().isEmpty()) {
+                log.info("Pas de chambre disponible dans ce bloc");
+            } else {
+                bloc.getChambres().forEach(chambre ->
+                        log.info("NumChambre: {} type: {}",
+                                chambre.getNumeroChambre(),
+                                chambre.getTypeC())
+                );
+            }
+
+            log.info("********************");
+        });*/
+
+
+    };
 
 }

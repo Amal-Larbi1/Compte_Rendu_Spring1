@@ -8,6 +8,7 @@ import com.example.tp_foyer1.service.IBlocService;
 import java.util.List;
 
 @RestController
+@RequestMapping("/bloc")
 public class BlocRestController {
     @Autowired
     private IBlocService blocService;

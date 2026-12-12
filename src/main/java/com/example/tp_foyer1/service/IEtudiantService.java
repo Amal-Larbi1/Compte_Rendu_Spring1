@@ -1,5 +1,7 @@
 package com.example.tp_foyer1.service;
 
+import com.example.tp_foyer1.dto.EtudiantRequestDto;
+import com.example.tp_foyer1.dto.EtudiantResponseDto;
 import com.example.tp_foyer1.entity.Etudiant;
 
 import java.util.List;
@@ -7,9 +9,9 @@ import java.util.List;
 public interface IEtudiantService {
     List<Etudiant> retrieveAllEtudiants();
 
-    Etudiant retrieveEtudiant(Long etudiantId);
+    EtudiantResponseDto retrieveEtudiant(Long etudiantId);
 
-    Etudiant addEtudiant(Etudiant e);
+    EtudiantResponseDto  addEtudiant(EtudiantRequestDto dto);
 
     void removeEtudiant(Long etudiantId);
 

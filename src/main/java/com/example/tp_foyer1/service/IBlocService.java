@@ -16,4 +16,5 @@ public interface IBlocService {
     Bloc modifyBloc(Bloc bloc);
 
     Bloc affecterChambresABloc(List<Long> numchambres, Long idBloc);
+    public void listeChambresParBloc();
 }

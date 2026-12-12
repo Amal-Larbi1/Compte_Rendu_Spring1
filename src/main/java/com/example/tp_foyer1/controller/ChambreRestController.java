@@ -1,6 +1,7 @@
 package com.example.tp_foyer1.controller;
 
 import com.example.tp_foyer1.entity.Chambre;
+import com.example.tp_foyer1.entity.TypeChambre;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 import com.example.tp_foyer1.service.IChambreService;
@@ -35,5 +36,17 @@ public class ChambreRestController {
     public Chambre modifyChambre(@RequestBody Chambre c){
         Chambre chambre=chambreService.modifyChambre(c);
         return chambre;
+    }
+    @GetMapping("/getChambrePArNomUniversite/{nomUniv}")
+    public List<Chambre> getChambreParNomUniversité(
+            @PathVariable("nomUniv") String nomUniversite){
+        return chambreService.trouverChambreParNomUniversitaire(nomUniversite);
+    }
+    @GetMapping("/getChambreParBlocAndType/{blocid}/{typec}")
+    public List<Chambre> getChambreParBlocAndType(
+            @PathVariable("blocid") Long idBloc,
+            @PathVariable("typec") TypeChambre typeC) {
+
+        return chambreService.trouverChambreParBlocEtType(idBloc, typeC);
     }
 }
