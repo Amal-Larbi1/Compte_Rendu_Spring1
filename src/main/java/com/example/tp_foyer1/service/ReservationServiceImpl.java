@@ -10,7 +10,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
+import java.util.Date;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 public class ReservationServiceImpl implements IReservationService {
@@ -25,22 +27,25 @@ public class ReservationServiceImpl implements IReservationService {
 
     @Override
     public List<Reservation> retrieveAllReservations() {
-        return List.of();
+        return reservationRepository.findAll();
     }
 
     @Override
     public Reservation retrieveReservation(String reservationId) {
-        return null;
+        return reservationRepository.findById(Long.valueOf(reservationId))
+                .orElseThrow(() ->
+                        new IllegalArgumentException("Reservation introuvable"));
     }
 
     @Override
     public void removeReservation(String reservationId) {
+        reservationRepository.deleteById(Long.valueOf(reservationId));
 
     }
 
     @Override
     public Reservation modifyReservation(Reservation reservation) {
-        return null;
+        return reservationRepository.save(reservation);
     }
 
     @Override
@@ -77,7 +82,73 @@ public class ReservationServiceImpl implements IReservationService {
 
     @Override
     public Reservation addReservation(Reservation r) {
-        return null;
+        return reservationRepository.save(r);
+    }
+
+    @Override
+    public Reservation annulerReservation(Long cinEtudiant) {
+        Etudiant etudiant = etudiantRepository.findByCin(cinEtudiant);
+
+        if (etudiant == null) {
+            throw new IllegalArgumentException("Etudiant introuvable");
+        }
+
+        Reservation reservation = etudiant.getReservations().stream()
+                .filter(Reservation::isEstValide)
+                .findFirst()
+                .orElseThrow(() ->
+                        new IllegalStateException(
+                                "Aucune réservation valide pour cet étudiant"));
+
+        reservation.setEstValide(false);
+
+        reservation.getEtudiants().remove(etudiant);
+        etudiant.getReservations().remove(reservation);
+
+        reservationRepository.save(reservation);
+        etudiantRepository.save(etudiant);
+
+        return reservation;
+    }
+
+    @Override
+    public List<Reservation> getReservationParAnneeUniversitaireEtNomUniversite(Date anneeUniversite, String nomUniversite) {
+            LocalDate date = new java.sql.Date(anneeUniversite.getTime())
+                    .toLocalDate();
+
+        return reservationRepository.findAll().stream()
+                .filter(r -> r.getAnneeUniversitaire() != null
+                        && r.getAnneeUniversitaire().getYear() == date.getYear())
+                .filter(r -> r.getEtudiants() != null
+                        && r.getEtudiants().stream().anyMatch(e ->
+                        e.getEcole() != null
+                                && e.getEcole().equals(nomUniversite)))
+                .collect(Collectors.toList());
+    }
+    @Override
+    public List<Chambre> getChambresNonReserveParNomUniversiteEtTypeChambre(String nomUniversite, TypeChambre type) {
+            LocalDate dateActuelle = LocalDate.now();
+
+            int debut = dateActuelle.getMonthValue() >= 9
+                    ? dateActuelle.getYear()
+                    : dateActuelle.getYear() - 1;
+
+            return chambreRepository.findAll().stream()
+
+                    .filter(c -> c.getTypeC() == type)
+
+                    .filter(c -> c.getBloc() != null
+                            && c.getBloc().getFoyer() != null
+                            && c.getBloc().getFoyer().getUniversite() != null
+                            && c.getBloc().getFoyer().getUniversite()
+                            .getNomUniversite().equals(nomUniversite))
+
+                    .filter(c -> c.getReservations().stream()
+                            .noneMatch(r -> r.isEstValide()
+                                    && r.getAnneeUniversitaire() != null
+                                    && r.getAnneeUniversitaire().getYear() == debut))
+
+                    .collect(Collectors.toList());;
     }
 
     private String calculerAnneeUniversitaire(LocalDate date) {
